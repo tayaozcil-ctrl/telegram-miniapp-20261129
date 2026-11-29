@@ -252,6 +252,13 @@
     var h = Math.floor(sec/3600), m = Math.floor(sec%3600/60), s = sec%60;
     return h ? h+':'+pad(m)+':'+pad(s) : m+':'+pad(s);
   }
+  function hrs(min){ return String(Math.round(min/60*10)/10).replace('.',','); }
+  function goalRange(g, i){
+    if(!i || i===g) return dur(g*60);
+    if(g>=60 && i>=60) return hrs(g)+'–'+hrs(i)+' ч';
+    if(i<60) return g+'–'+i+' мин';
+    return dur(g*60)+' – '+dur(i*60);
+  }
   function daysLabel(days){
     if(days.length===7) return 'каждый день';
     return days.slice().sort(function(a,b){ return ((a+6)%7)-((b+6)%7); })
@@ -323,7 +330,7 @@
         var sec = timerSec(key,h.id), goal=(h.goalMin||60)*60, ideal=(h.idealMin||h.goalMin||60)*60;
         var running = state.timer && state.timer.habit===h.id && state.timer.date===key;
         var pct = Math.min(100, sec/ideal*100), mark = goal/ideal*100;
-        var goalTxt = h.idealMin ? (h.goalMin/60)+'–'+String(h.idealMin/60).replace('.',',')+' ч' : dur(goal);
+        var goalTxt = goalRange(h.goalMin||60, h.idealMin);
         var btn = isToday
           ? '<button class="timer-btn'+(running?' stop':'')+'" data-act="timer" data-id="'+h.id+'">'+(running ? '<span class="live"></span>Стоп' : '▶ Старт')+'</button>'
           : '<div class="timer-hint">'+(isFuture ? 'таймер запустится в этот день' : 'таймер работает только сегодня')+'</div>';
